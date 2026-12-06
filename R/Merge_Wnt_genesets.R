@@ -31,6 +31,12 @@ Merge_Wnt_genesets=function(file_paths,
   if(!is.character(de_redundant_basis)||length(de_redundant_basis)!=1||!de_redundant_basis %in% valid_basis)
     stop(sprintf("`de_redundant_basis` must be one of: %s",paste(valid_basis,collapse=", ")))
   if(!delete_time %in% c("before","after")) stop("`delete_time` must be \"before\" or \"after\".")
+  if(is.matrix(activation_geneset)) activation_geneset=as.data.frame(activation_geneset)
+  if(is.matrix(inhibition_geneset)) inhibition_geneset=as.data.frame(inhibition_geneset)
+  if(!is.data.frame(activation_geneset)||ncol(activation_geneset)==0)
+    stop("`activation_geneset` must be a data frame with at least one column; use `$activation` from Get_Wnt_denovo_genesets() or `$update_activation_geneset` from Wnt_purification_system(). A one-sided `alternative` returns only one of the two tables.")
+  if(!is.data.frame(inhibition_geneset)||ncol(inhibition_geneset)==0)
+    stop("`inhibition_geneset` must be a data frame with at least one column; use `$inhibition` from Get_Wnt_denovo_genesets() or `$update_inhibition_geneset` from Wnt_purification_system(). A one-sided `alternative` returns only one of the two tables.")
   keep_UP=colSums(activation_geneset==""|is.na(activation_geneset)|activation_geneset==" ")<nrow(activation_geneset)
   keep_DN=colSums(inhibition_geneset==""|is.na(inhibition_geneset)|inhibition_geneset==" ")<nrow(inhibition_geneset)
   GENE_SETS_UP=activation_geneset[,keep_UP,drop=FALSE]
