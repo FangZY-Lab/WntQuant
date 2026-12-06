@@ -22,17 +22,30 @@ Merge_Wnt_genesets=function(file_paths,
                         similarity=0.3,
                         export_file=F
                           ){
-  GENE_SETS_UP=activation_geneset[,colSums(activation_geneset==""|is.na(activation_geneset)|activation_geneset==" ")<nrow(activation_geneset)]
-  GENE_SETS_DN=inhibition_geneset[,colSums(inhibition_geneset==""|is.na(inhibition_geneset)|inhibition_geneset==" ")<nrow(inhibition_geneset)]
+  valid_integration=c("Jaccard","Sorensen-Dice","Hub-Promoted","Hub-Depressed")
+  if(!is.character(integration_method)||length(integration_method)!=1||!integration_method %in% valid_integration)
+    stop(sprintf("`integration_method` must be one of: %s",paste(valid_integration,collapse=", ")))
+  valid_basis=c("igraph_component","agglomeration_ward.D","agglomeration_ward.D2",
+                "agglomeration_single","agglomeration_complete","agglomeration_average",
+                "agglomeration_mcquitty","agglomeration_median","agglomeration_centroid")
+  if(!is.character(de_redundant_basis)||length(de_redundant_basis)!=1||!de_redundant_basis %in% valid_basis)
+    stop(sprintf("`de_redundant_basis` must be one of: %s",paste(valid_basis,collapse=", ")))
+  if(!delete_time %in% c("before","after")) stop("`delete_time` must be \"before\" or \"after\".")
+  keep_UP=colSums(activation_geneset==""|is.na(activation_geneset)|activation_geneset==" ")<nrow(activation_geneset)
+  keep_DN=colSums(inhibition_geneset==""|is.na(inhibition_geneset)|inhibition_geneset==" ")<nrow(inhibition_geneset)
+  GENE_SETS_UP=activation_geneset[,keep_UP,drop=FALSE]
+  GENE_SETS_DN=inhibition_geneset[,keep_DN,drop=FALSE]
+  if(ncol(GENE_SETS_UP)==0) stop("`activation_geneset` has no column that contains at least one gene.")
+  if(ncol(GENE_SETS_DN)==0) stop("`inhibition_geneset` has no column that contains at least one gene.")
   update_GENE_SETS_UP=list()
   update_GENE_SETS_DN=list()
-  for (i in 1:length(colnames(GENE_SETS_UP))){
+  for (i in seq_len(ncol(GENE_SETS_UP))){
     colup=GENE_SETS_UP[,i]
     colup=colup[colup != ""]
     update_GENE_SETS_UP[[i]]=colup
     names(update_GENE_SETS_UP)[i]=paste0(colnames(GENE_SETS_UP)[i])
   }
-  for (i in 1:length(colnames(GENE_SETS_DN))){
+  for (i in seq_len(ncol(GENE_SETS_DN))){
     coldn=GENE_SETS_DN[,i]
     coldn=coldn[coldn != ""]
     update_GENE_SETS_DN[[i]]=coldn
@@ -46,6 +59,8 @@ Merge_Wnt_genesets=function(file_paths,
       print("No genesets are deleted.")
     }
   }
+  if(length(update_GENE_SETS_UP)==0) stop("No activation gene set is left after filtering; relax `min_GN` or set `delete_GN = FALSE`.")
+  if(length(update_GENE_SETS_DN)==0) stop("No inhibition gene set is left after filtering; relax `min_GN` or set `delete_GN = FALSE`.")
   print("Start calculating correlations between genesets using integration coefficients.")
   if(de_redundant_basis=="igraph_component"){
     if(integration_method=="Jaccard"){
@@ -148,6 +163,7 @@ Merge_Wnt_genesets=function(file_paths,
                                    "agglomeration_mcquitty","agglomeration_median",
                                    "agglomeration_centroid")){
     aux.merge = function(gsets, minsize = 5, minjac=0.2){
+      if(length(gsets) < 2L) return(gsets)
       if(integration_method=="Jaccard"){
         integration_ratio=function(set1, set2) {
           intersection=length(intersect(set1, set2))
@@ -199,6 +215,7 @@ Merge_Wnt_genesets=function(file_paths,
       print("No genesets are deleted.")
     }
   }
+  if(length(update_GENE_SETS_UP)==0) stop("No activation gene set is left after filtering; relax `min_GN` or set `delete_GN = FALSE`.")
   max_length_UP= max(sapply(update_GENE_SETS_UP,length))
   update_GENE_SETS_UP=lapply(update_GENE_SETS_UP, function(x) {
     if (length(x) < max_length_UP) {
@@ -207,6 +224,7 @@ Merge_Wnt_genesets=function(file_paths,
       x
     }
   })
+  if(length(update_GENE_SETS_DN)==0) stop("No inhibition gene set is left after filtering; relax `min_GN` or set `delete_GN = FALSE`.")
   max_length_DN=max(sapply(update_GENE_SETS_DN,length))
   update_GENE_SETS_DN=lapply(update_GENE_SETS_DN, function(x) {
     if (length(x) < max_length_DN) {

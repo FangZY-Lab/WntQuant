@@ -203,13 +203,13 @@ Get_Wnt_denovo_genesets=function(file_paths,
             result=na.omit(result)
             result$gene_id=rownames(result)
           }else{
-            print("Please enter a correct method.(greater/less/two.sided)")
+            stop("Please enter a correct method.(greater/less/two.sided)")
           }
           return(result)
         }
         result=Get_limma(gene=exp,group=group,alternative_limma=alternative)
       }else{
-        print("Please enter a correct method.(limma/t_test/wilcox_test)")
+        stop("Please enter a correct method.(limma/t_test/wilcox_test)")
       }
       print("Start screening genes.")
       result=result[,c("gene_id","logFC","P.Value")]
@@ -262,7 +262,9 @@ Get_Wnt_denovo_genesets=function(file_paths,
       result$P.Value=result_p_all$P.Value
       assign(paste0(gsub("_.*$","",names(expList)[1]),"_result"),result)
     }else{
-      print("Genesets are not processed for merging.")
+      print("Only one dataset in this study; its differential result is used directly.")
+      result_single=get(paste0(names(expList)[1],"_result"))
+      assign(paste0(gsub("_.*$","",names(expList)[1]),"_result"),result_single)
     }
   }
   print("Start screening genes.")
@@ -273,27 +275,27 @@ Get_Wnt_denovo_genesets=function(file_paths,
         upregulated_gene=subset(result,logFC>0)
         downregulated_gene=subset(result,logFC<0)
         upregulated_gene=upregulated_gene[order(upregulated_gene$P.Value), ]
-        upregulated_gene=upregulated_gene[1:top_genes, ]
+        upregulated_gene=utils::head(upregulated_gene, top_genes)
         upregulated_gene=upregulated_gene$gene_id
         downregulated_gene=downregulated_gene[order(downregulated_gene$P.Value), ]
-        downregulated_gene=downregulated_gene[1:top_genes, ]
+        downregulated_gene=utils::head(downregulated_gene, top_genes)
         downregulated_gene=downregulated_gene$gene_id
         assign(paste0(modified_vector[mq],"_UP"),upregulated_gene)
         assign(paste0(modified_vector[mq],"_DN"),downregulated_gene)
       }else if(alternative=="less"){
         downregulated_gene=subset(result,logFC<0)
         downregulated_gene=downregulated_gene[order(downregulated_gene$P.Value), ]
-        downregulated_gene=downregulated_gene[1:top_genes, ]
+        downregulated_gene=utils::head(downregulated_gene, top_genes)
         downregulated_gene=downregulated_gene$gene_id
         assign(paste0(modified_vector[mq],"_DN"),downregulated_gene)
       }else if(alternative=="greater"){
         upregulated_gene=subset(result,logFC>0)
         upregulated_gene=upregulated_gene[order(upregulated_gene$P.Value), ]
-        upregulated_gene=upregulated_gene[1:top_genes, ]
+        upregulated_gene=utils::head(upregulated_gene, top_genes)
         upregulated_gene=upregulated_gene$gene_id
         assign(paste0(modified_vector[mq],"_UP"),upregulated_gene)
       }else{
-        print("Please enter a correct method.(greater/less/two.sided)")
+        stop("Please enter a correct method.(greater/less/two.sided)")
       }
     }else if(threshold_or_rank=="threshold"){
       if(alternative=="two.sided"){
@@ -321,10 +323,10 @@ Get_Wnt_denovo_genesets=function(file_paths,
         upregulated_gene=upregulated_gene$gene_id
         assign(paste0(modified_vector[mq],"_UP"),upregulated_gene)
       }else{
-        print("Please enter a correct method.(greater/less/two.sided)")
+        stop("Please enter a correct method.(greater/less/two.sided)")
       }
     }else{
-      print("Please enter a correct method.(rank/threshold)")
+      stop("Please enter a correct method.(rank/threshold)")
     }
   }
   if(alternative=="two.sided"){
@@ -399,7 +401,7 @@ Get_Wnt_denovo_genesets=function(file_paths,
     }
     padded_list=denovo_genesets_UP
   }else{
-    print("Please enter a correct method.(greater/less/two.sided)")
+    stop("Please enter a correct method.(greater/less/two.sided)")
   }
   print("This calculation is over.")
   return(padded_list)

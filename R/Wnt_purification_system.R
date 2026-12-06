@@ -218,13 +218,13 @@ Wnt_purification_system=function(file_paths,
             result=na.omit(result)
             result$gene_id=rownames(result)
           }else{
-            print("Please enter a correct method.(greater/less/two.sided)")
+            stop("Please enter a correct method.(greater/less/two.sided)")
           }
           return(result)
         }
         result=Get_limma(gene=exp,group=group,alternative_limma=alternative)
       }else{
-        print("Please enter a correct method.(limma/t_test/wilcox_test)")
+        stop("Please enter a correct method.(limma/t_test/wilcox_test)")
       }
       print("Start screening genes.")
       result=result[,c("gene_id","logFC","P.Value")]
@@ -277,7 +277,9 @@ Wnt_purification_system=function(file_paths,
       result$P.Value=result_p_all$P.Value
       assign(paste0(gsub("_.*$","",names(expList)[1]),"_result"),result)
     }else{
-      print("Genesets are not processed for merging.")
+      print("Only one dataset in this study; its differential result is used directly.")
+      result_single=get(paste0(names(expList)[1],"_result"))
+      assign(paste0(gsub("_.*$","",names(expList)[1]),"_result"),result_single)
     }
   }
   print("Start building the p-value matrix.")
@@ -363,7 +365,7 @@ Wnt_purification_system=function(file_paths,
     pmatrix$p_score=apply(pmatrix,1,function(x) as.numeric(sumz(na.omit(x))$p))
     pmatrix$p_score=-log10(pmatrix$p_score)*FCmatrix$FC_score
   }else{
-    print("Please enter a correct method.(arithmetic_mean/median/geometric_mean/sumz)")
+    stop("Please enter a correct method.(arithmetic_mean/median/geometric_mean/sumz)")
   }
   pmatrix=pmatrix[order(pmatrix$p_score,decreasing = T),]
   if (purpose=="cleaned"){
@@ -374,7 +376,7 @@ Wnt_purification_system=function(file_paths,
       if(threshold_type=="quantile"){
         pmatrix_DN=pmatrix[pmatrix$p_score >= quantile(pmatrix$p_score, quantile_threshold),]
       }else if(threshold_type=="rank"){
-        pmatrix_DN=pmatrix[1:rank_threshold,]
+        pmatrix_DN=pmatrix[seq_len(min(rank_threshold,nrow(pmatrix))),,drop=FALSE]
       }
       Element_DN=as.character(rownames(pmatrix_DN))
       update_inhibition_geneset=list()
@@ -404,7 +406,7 @@ Wnt_purification_system=function(file_paths,
       if(threshold_type=="quantile"){
         pmatrix_UP=pmatrix[pmatrix$p_score >= quantile(pmatrix$p_score, quantile_threshold),]
       }else if(threshold_type=="rank"){
-        pmatrix_UP=pmatrix[1:rank_threshold,]
+        pmatrix_UP=pmatrix[seq_len(min(rank_threshold,nrow(pmatrix))),,drop=FALSE]
       }
       Element_UP=as.character(rownames(pmatrix_UP))
       update_activation_geneset=list()
@@ -435,8 +437,9 @@ Wnt_purification_system=function(file_paths,
         pmatrix_UP=pmatrix[pmatrix$p_score >= quantile(pmatrix$p_score, quantile_threshold),]
         pmatrix_DN=pmatrix[pmatrix$p_score < quantile(pmatrix$p_score, 1-quantile_threshold),]
       }else if(threshold_type=="rank"){
-        pmatrix_UP=pmatrix[1:rank_threshold,]
-        pmatrix_DN=pmatrix[(length(pmatrix$p_score)-(rank_threshold-1)):length(pmatrix$p_score),]
+        pmatrix_UP=pmatrix[seq_len(min(rank_threshold,nrow(pmatrix))),,drop=FALSE]
+        n_rank_dn=min(rank_threshold,nrow(pmatrix))
+        pmatrix_DN=pmatrix[(nrow(pmatrix)-n_rank_dn+1):nrow(pmatrix),,drop=FALSE]
       }
       Element_UP=as.character(rownames(pmatrix_UP))
       Element_DN=as.character(rownames(pmatrix_DN))
@@ -482,7 +485,7 @@ Wnt_purification_system=function(file_paths,
       }
       aim=update_geneset
     }else{
-      print("Please enter a correct method.(two.sided/greater/less)")
+      stop("Please enter a correct method.(two.sided/greater/less)")
     }
   }else if(purpose=="validated"){
     FCmatrix$FC_score=rowMeans(FCmatrix[,setdiff(colnames(FCmatrix),"FC_score"),drop=FALSE],na.rm=T)
@@ -501,7 +504,7 @@ Wnt_purification_system=function(file_paths,
     aim=list(fgseaRes,FCmatrix)
     names(aim)=c("fGSEA_result","validated_system")
   }else{
-    print("Please enter a correct method.(cleaned/validated)")
+    stop("Please enter a correct method.(cleaned/validated)")
   }
   print("This calculation is over.")
   return(aim)
