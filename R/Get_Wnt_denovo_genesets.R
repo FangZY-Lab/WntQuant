@@ -84,6 +84,16 @@ Get_Wnt_denovo_genesets=function(file_paths,
   }
   ##########################################
   vector=expression_accession_vector
+  required_cols=c("Accession","Group1","Group2","Group1_Status","Group2_Status")
+  if(!all(required_cols %in% colnames(group_HL)))
+    stop(sprintf("`group_HL` must contain the columns: %s",paste(required_cols,collapse=", ")))
+  missing_hl=setdiff(as.character(vector),as.character(group_HL$Accession))
+  if(length(missing_hl)>0)
+    stop(sprintf("%d dataset(s) in `expression_accession_vector` have no row in `group_HL`: %s",
+                 length(missing_hl),paste(missing_hl,collapse=", ")))
+  hl_status=unique(as.character(c(group_HL$Group1_Status,group_HL$Group2_Status)))
+  if(!all(c("H","L") %in% hl_status))
+    stop("`Group1_Status` and `Group2_Status` must use \"H\" and \"L\".")
   list_data=list()
   list_G_data=list()
   print("Start loading expression data and grouping information.")
