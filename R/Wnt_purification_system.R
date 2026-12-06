@@ -362,7 +362,12 @@ Wnt_purification_system=function(file_paths,
     }else{
       FCmatrix$FC_score=1
     }
-    pmatrix$p_score=apply(pmatrix,1,function(x) as.numeric(sumz(na.omit(x))$p))
+    pmatrix$p_score=apply(pmatrix,1,function(x){
+      v=na.omit(x)
+      if(length(v)==0) return(NA_real_)
+      if(length(v)==1) return(as.numeric(v))
+      as.numeric(sumz(v)$p)
+    })
     pmatrix$p_score=-log10(pmatrix$p_score)*FCmatrix$FC_score
   }else{
     stop("Please enter a correct method.(arithmetic_mean/median/geometric_mean/sumz)")

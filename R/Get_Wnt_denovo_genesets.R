@@ -244,7 +244,12 @@ Get_Wnt_denovo_genesets=function(file_paths,
       }else if(p_combine_method=="cct"){
         result_p_all_combine=apply(result_p_all,1,function(row) CCT(p=na.omit(row)))
       }else if(p_combine_method=="sumz"){
-        result_p_all_combine=apply(result_p_all,1,function(row) as.numeric(sumz(na.omit(row))$p))
+        result_p_all_combine=apply(result_p_all,1,function(row){
+          v=na.omit(row)
+          if(length(v)==0) return(NA_real_)
+          if(length(v)==1) return(as.numeric(v))
+          as.numeric(sumz(v)$p)
+        })
       }else if(p_combine_method=="geometric_mean"){
         result_p_all_combine=apply(result_p_all,1,function(row)  exp(mean(log(row),na.rm=T)))
       }
