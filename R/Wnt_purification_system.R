@@ -137,11 +137,21 @@ Wnt_purification_system=function(file_paths,
       exp=as.data.frame(exp)
       group=list_G_data[[paste0(names(expList)[i],"_G")]]
       group=as.data.frame(group)
+      if(!all(c("Tag","group") %in% colnames(group)))
+        stop(sprintf("`%s_G` must contain the columns `Tag` and `group`.",names(expList)[i]))
+      absent_samples=setdiff(colnames(exp),as.character(group$Tag))
+      if(length(absent_samples)>0)
+        stop(sprintf("`%s_G` has no row for %d sample(s) of the expression matrix: %s",
+                     names(expList)[i],length(absent_samples),
+                     paste(utils::head(absent_samples,5),collapse=", ")))
+      group=group[match(colnames(exp),as.character(group$Tag)),,drop=FALSE]
       Group_HL=group_HL
       rownames(Group_HL)=Group_HL$Accession
       Group_HL=Group_HL[,-1]
       group_HL_selected=Group_HL[paste0(names(expList)[i]),,drop=F]
       group$group=ifelse(group$group==group_HL_selected$Group1,group_HL_selected$Group1_Status,group_HL_selected$Group2_Status)
+      if(length(unique(group$group[!is.na(group$group)]))<2)
+        stop(sprintf("`%s_G` collapses to a single group after applying `group_HL`; check that its labels match Group1/Group2 and that both statuses are present.",names(expList)[i]))
       if(gene_difference_method=="t_test"){
         Get_T_test=function(gene=gene,group=group){
           result=NULL
