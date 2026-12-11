@@ -397,10 +397,20 @@ Wnt_purification_system=function(file_paths,
     need_act = alternative %in% c("two.sided","greater")
     need_inh = alternative %in% c("two.sided","less")
     if(need_act && !is.data.frame(activation_geneset)){
-      stop(paste0("`activation_geneset` must be a data frame. With alternative = \"two.sided\" pass `$activation` from Get_Wnt_denovo_genesets(); with \"greater\" that function already returns the activation table itself, so pass it directly."))
+      extra=if(identical(alternative,"greater") && is.data.frame(inhibition_geneset)){
+        " An inhibition table was supplied as `inhibition_geneset`; with alternative = \"greater\" pass it as `activation_geneset` instead."
+      }else if(identical(alternative,"two.sided")){
+        " A two-sided run needs both tables."
+      }else ""
+      stop(paste0("`activation_geneset` must be a data frame; with alternative = \"greater\" that is the table returned by Get_Wnt_denovo_genesets().",extra))
     }
     if(need_inh && !is.data.frame(inhibition_geneset)){
-      stop(paste0("`inhibition_geneset` must be a data frame. With alternative = \"two.sided\" pass `$inhibition` from Get_Wnt_denovo_genesets(); with \"less\" that function already returns the inhibition table itself, so pass it directly."))
+      extra=if(identical(alternative,"less") && is.data.frame(activation_geneset)){
+        " An activation table was supplied as `activation_geneset`; with alternative = \"less\" pass it as `inhibition_geneset` instead."
+      }else if(identical(alternative,"two.sided")){
+        " A two-sided run needs both tables."
+      }else ""
+      stop(paste0("`inhibition_geneset` must be a data frame; with alternative = \"less\" that is the table returned by Get_Wnt_denovo_genesets().",extra))
     }
     if(alternative=="less"){
       if(threshold_type=="quantile"){
