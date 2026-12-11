@@ -394,8 +394,13 @@ Wnt_purification_system=function(file_paths,
   }
   pmatrix=pmatrix[order(pmatrix$p_score,decreasing = T),]
   if (purpose=="cleaned"){
-    if(!is.data.frame(activation_geneset) || !is.data.frame(inhibition_geneset)){
-      stop("For purpose = \"cleaned\", 'activation_geneset' and 'inhibition_geneset' must be data frames. Use the $activation and $inhibition elements returned by Get_Wnt_denovo_genesets().")
+    need_act = alternative %in% c("two.sided","greater")
+    need_inh = alternative %in% c("two.sided","less")
+    if(need_act && !is.data.frame(activation_geneset)){
+      stop(paste0("`activation_geneset` must be a data frame. With alternative = \"two.sided\" pass `$activation` from Get_Wnt_denovo_genesets(); with \"greater\" that function already returns the activation table itself, so pass it directly."))
+    }
+    if(need_inh && !is.data.frame(inhibition_geneset)){
+      stop(paste0("`inhibition_geneset` must be a data frame. With alternative = \"two.sided\" pass `$inhibition` from Get_Wnt_denovo_genesets(); with \"less\" that function already returns the inhibition table itself, so pass it directly."))
     }
     if(alternative=="less"){
       if(threshold_type=="quantile"){

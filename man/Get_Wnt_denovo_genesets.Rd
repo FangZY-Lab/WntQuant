@@ -42,7 +42,10 @@ Get_Wnt_denovo_genesets(
 \item{export_file}{Logical. If TRUE, write the de novo gene sets to tab-delimited text files in \code{file_paths}.}
 }
 \value{
-A list of de novo gene sets representing Wnt pathway activation (up-regulated genes) and inhibition (down-regulated genes).
+With \code{alternative = "two.sided"}, a list of two data frames:
+\code{activation} (up-regulated genes) and \code{inhibition} (down-regulated genes).
+With \code{alternative = "greater"} or \code{"less"} only one direction is
+tested, so a single data frame is returned instead of a list.
 }
 \description{
 To obtain de novo Wnt signaling pathway-related gene sets from multiple bulk RNA-Seq datasets,

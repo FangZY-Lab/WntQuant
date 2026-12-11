@@ -50,9 +50,9 @@ Wnt_purification_system(
 
 \item{quantile_threshold}{Based on Score2 ranking. Under "two.sided" condition, genes above the (1-quantile_threshold)×100\% percentile are retained as Wnt-activated genes, while genes below the (1-quantile_threshold)×100\% percentile are retained as Wnt-inhibited genes. Under "greater" and "less" conditions, genes in the upper (1-quantile_threshold)×100\% percentile are retained.}
 
-\item{activation_geneset}{Wnt pathway activation gene sets to be cleaned. (Place in the working directory)}
+\item{activation_geneset}{Data frame of Wnt pathway activation gene sets to be cleaned, one column per set, padded with \code{""}. Required when \code{alternative} is \code{"two.sided"} or \code{"greater"}.}
 
-\item{inhibition_geneset}{Wnt pathway inhibition gene sets to be cleaned. (Place in the working directory)}
+\item{inhibition_geneset}{Data frame of Wnt pathway inhibition gene sets to be cleaned, one column per set, padded with \code{""}. Required when \code{alternative} is \code{"two.sided"} or \code{"less"}.}
 
 \item{geneSets_gmt}{Wnt-related gene sets to be validated. (GMT file format, read using the 'read.gmt' function from the 'clusterProfiler' package)}
 

@@ -459,8 +459,10 @@ Get_Wnt_denovo_genesets(
 | `gene_FCfilter` | log2 fold-change cutoff when `threshold_or_rank = "threshold"`. | `1` |
 | `export_file` | Logical. If `TRUE`, write the activation / inhibition tables to tab-delimited files in `file_paths`. | `FALSE` |
 
-Returns a list with `activation` and `inhibition` data frames (one column per
-dataset prefix, containing ranked gene IDs).
+With `alternative = "two.sided"` it returns a list with `activation` and
+`inhibition` data frames (one column per dataset prefix, containing ranked gene
+IDs). With `alternative = "greater"` or `"less"` only one direction is tested,
+so a single data frame is returned instead of a list.
 
 ### `Wnt_purification_system()`
 

@@ -15,7 +15,10 @@
 #' @param gene_FCfilter If "threshold" is selected for threshold_or_rank, this defines the log2 fold change threshold for Wnt pathway activity-associated differential expression (default = 1).
 #' @author Dingkang Zhao
 #' @examples
-#' @return A list of de novo gene sets representing Wnt pathway activation (up-regulated genes) and inhibition (down-regulated genes).
+#' @return With \code{alternative = "two.sided"}, a list of two data frames:
+#' \code{activation} (up-regulated genes) and \code{inhibition} (down-regulated genes).
+#' With \code{alternative = "greater"} or \code{"less"} only one direction is tested,
+#' so a single data frame is returned instead of a list.
 #' @export
 Get_Wnt_denovo_genesets=function(file_paths,
                             expression_accession_vector,
